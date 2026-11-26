@@ -112,6 +112,10 @@
                     <i data-lucide="mic" class="w-3.5 h-3.5 text-[#E95722]"></i>
                     <span>Voice Cleaner</span>
                 </button>
+                <button type="button" class="nav-tab-btn px-4 sm:px-5 py-2 text-xs font-bold flex items-center gap-2" data-target="tab-compressor">
+                    <i data-lucide="minimize-2" class="w-3.5 h-3.5 text-[#E95722]"></i>
+                    <span>Compressor</span>
+                </button>
                 <button type="button" class="nav-tab-btn px-4 sm:px-5 py-2 text-xs font-bold flex items-center gap-2" data-target="tab-storyboard">
                     <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
                     <span>Storyboard</span>
@@ -137,7 +141,10 @@
             <!-- Tab 4: Voice Cleaner Studio -->
             {% include 'components/tab_voice_cleaner.html' %}
 
-            <!-- Tab 5: Storyboard -->
+            <!-- Tab 5: Video Compressor Studio -->
+            {% include 'components/tab_compressor.html' %}
+
+            <!-- Tab 6: Storyboard -->
             {% include 'components/tab_storyboard.html' %}
         </section>
 
@@ -196,6 +203,7 @@
     <script src="{{ url_for('static', filename='js/bulk.js') }}"></script>
     <script src="{{ url_for('static', filename='js/image_cleaner.js') }}"></script>
     <script src="{{ url_for('static', filename='js/voice_cleaner.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/compressor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/storyboard.js') }}"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 

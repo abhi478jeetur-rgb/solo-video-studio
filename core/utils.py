@@ -222,3 +222,91 @@ def detect_silence_segments(audio_path, noise_db=-36, min_duration=0.3):
         }
     except Exception as e:
         return {'segments': [], 'total_silence': 0.0, 'count': 0, 'total_duration': total_dur, 'error': str(e)}
+
+def get_video_metadata(video_path):
+    """
+    Returns rich dictionary of video and audio stream parameters:
+    width, height, resolution, duration, duration_formatted,
+    size, raw_size, vcodec, acodec, bitrate, bitrate_kbps, fps, has_audio.
+    """
+    if not video_path or not os.path.isfile(video_path):
+        return None
+    try:
+        cmd = [
+            'ffprobe', '-v', 'error',
+            '-show_entries', 'stream=codec_type,codec_name,width,height,r_frame_rate,bit_rate:format=duration,size,bit_rate',
+            '-of', 'json', video_path
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        data = json.loads(res.stdout)
+        
+        streams = data.get('streams', [])
+        fmt = data.get('format', {})
+        
+        v_stream = next((s for s in streams if s.get('codec_type') == 'video'), {})
+        a_stream = next((s for s in streams if s.get('codec_type') == 'audio'), {})
+        
+        width = int(v_stream.get('width', 0) or 0)
+        height = int(v_stream.get('height', 0) or 0)
+        vcodec = v_stream.get('codec_name', 'unknown').upper()
+        
+        fps_str = v_stream.get('r_frame_rate', '0/0')
+        fps = 0.0
+        if '/' in fps_str:
+            num, den = fps_str.split('/', 1)
+            try:
+                if float(den) > 0:
+                    fps = round(float(num) / float(den), 2)
+            except Exception:
+                fps = 0.0
+                
+        has_audio = bool(a_stream.get('codec_name'))
+        acodec = a_stream.get('codec_name', 'none').upper() if has_audio else "NO AUDIO"
+        
+        dur = float(fmt.get('duration', 0.0) or 0.0)
+        size = int(fmt.get('size', 0) or os.path.getsize(video_path))
+        
+        bit_rate = int(fmt.get('bit_rate', 0) or 0)
+        if bit_rate == 0 and dur > 0:
+            bit_rate = int((size * 8) / dur)
+            
+        bitrate_kbps = round(bit_rate / 1000)
+        
+        return {
+            "name": os.path.basename(video_path),
+            "path": video_path,
+            "width": width,
+            "height": height,
+            "resolution": f"{width}x{height}" if width and height else "Unknown",
+            "duration": dur,
+            "duration_formatted": format_seconds(dur),
+            "size": format_bytes(size),
+            "raw_size": size,
+            "bitrate": f"{bitrate_kbps} kbps" if bitrate_kbps > 0 else "Auto",
+            "bitrate_kbps": bitrate_kbps,
+            "fps": fps if fps > 0 else 30.0,
+            "vcodec": vcodec,
+            "acodec": acodec,
+            "has_audio": has_audio
+        }
+    except Exception:
+        dur = get_video_duration(video_path)
+        w, h = get_video_dimensions(video_path)
+        size = os.path.getsize(video_path) if os.path.exists(video_path) else 0
+        return {
+            "name": os.path.basename(video_path),
+            "path": video_path,
+            "width": w,
+            "height": h,
+            "resolution": f"{w}x{h}",
+            "duration": dur,
+            "duration_formatted": format_seconds(dur),
+            "size": format_bytes(size),
+            "raw_size": size,
+            "bitrate": "Auto",
+            "bitrate_kbps": 0,
+            "fps": 30.0,
+            "vcodec": "H.264",
+            "acodec": "AAC",
+            "has_audio": True
+        }

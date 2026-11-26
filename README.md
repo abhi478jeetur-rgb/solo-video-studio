@@ -15,7 +15,29 @@
 
 ## 🚀 Key Modules & Features
 
-### 1. 🎙️ Voice & Audio Silence Cleaner *(New)*
+### 1. 🗜️ Video Compressor Studio *(New — Ezgif-Style Engine)*
+- **Offline & Zero Cloud Upload**: 100% private, instantaneous local video compression using multi-core FFmpeg.
+- **Ezgif 1-Click Target Presets**:
+  - 💬 **Discord**: Compress strictly under 10 MB or 25 MB.
+  - 📱 **WhatsApp**: Compress strictly under 16 MB.
+  - 📧 **Email**: Compress strictly under 25 MB.
+  - ⚖️ **Balanced**: ~50% file size reduction with crisp visuals (CRF 28).
+  - 🗜️ **Max Squeeze**: Up to ~75-85% size reduction (CRF 34 / 480p).
+- **Flexible Compression Modes**:
+  - **Target File Size (MB)** with 2-Pass precision bitrate calculation.
+  - **Quality Factor (CRF)** slider from 18 (visually lossless) to 42 (ultra compact).
+  - **Target Bitrate (kbps)** manual bitrate control (Ezgif style).
+- **Resolution Downscaling & Aspect Ratio Safe**:
+  - 1080p, 720p, 480p, 360p, 240p, or 75%, 50%, 33% scaling.
+  - Automatic landscape / portrait (Reels & Shorts) detection with even pixel parity (divisible by 2).
+- **Next-Gen Codec & Audio Controls**:
+  - MP4 H.264 (universal compatibility), MP4 H.265 / HEVC (~40% smaller size), and WebM VP9.
+  - Clean AAC audio (128 kbps), speech audio (64 kbps), original audio copy, or mute/strip audio.
+- **Live Before/After Player & Batch Folder Compression**:
+  - Side-by-side storage reduction stats, live savings percentage, in-app video playback, 1-click download, and native Windows Explorer reveal.
+  - Batch compress whole directories of videos in one operation.
+
+### 2. 🎙️ Voice & Audio Silence Cleaner
 - **Zero Quality Loss**: Export in pristine **Studio Master Lossless WAV (PCM)**, **Ultra MP3 (320 kbps)**, or **M4A / AAC (320 kbps)**.
 - **Smart Silence & Gap Removal**: Automatically removes dead air and long pauses between speech where nothing is spoken.
 - **Voice Cushion Padding**: Preserves natural breath pauses (default 80ms) so words and pronunciation are never clipped.

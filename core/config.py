@@ -10,15 +10,19 @@ if IS_VERCEL:
     UPLOAD_DIR = os.path.join(STORAGE_ROOT, 'uploads')
     TEMP_DIR = os.path.join(STORAGE_ROOT, 'temp')
     VOICE_DIR = os.path.join(STORAGE_ROOT, 'voices')
+    COMPRESSOR_DIR = os.path.join(STORAGE_ROOT, 'compressor')
+    COMPRESSED_OUTPUT_DIR = os.path.join(OUTPUT_DIR, 'compressed')
 else:
     INPUT_DIR = os.path.join(BASE_DIR, 'input')
     OUTPUT_DIR = os.path.join(BASE_DIR, 'output')
     UPLOAD_DIR = os.path.join(BASE_DIR, 'uploads')
     TEMP_DIR = os.path.join(UPLOAD_DIR, 'temp')
     VOICE_DIR = os.path.join(UPLOAD_DIR, 'voices')
+    COMPRESSOR_DIR = os.path.join(UPLOAD_DIR, 'compressor')
+    COMPRESSED_OUTPUT_DIR = os.path.join(OUTPUT_DIR, 'compressed')
 
 # Ensure critical directories exist
-for directory in [INPUT_DIR, OUTPUT_DIR, UPLOAD_DIR, TEMP_DIR, VOICE_DIR]:
+for directory in [INPUT_DIR, OUTPUT_DIR, UPLOAD_DIR, TEMP_DIR, VOICE_DIR, COMPRESSOR_DIR, COMPRESSED_OUTPUT_DIR]:
     try:
         os.makedirs(directory, exist_ok=True)
     except Exception as e:

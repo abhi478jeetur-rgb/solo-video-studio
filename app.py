@@ -1,5 +1,18 @@
 import os
 import sys
+
+# Ensure stdout and stderr exist on Windows (prevents crash under pythonw)
+if sys.stdout is None:
+    try:
+        sys.stdout = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'studio.log'), 'a', encoding='utf-8')
+    except Exception:
+        sys.stdout = open(os.devnull, 'w')
+if sys.stderr is None:
+    try:
+        sys.stderr = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'studio.log'), 'a', encoding='utf-8')
+    except Exception:
+        sys.stderr = open(os.devnull, 'w')
+
 from flask import Flask, render_template, jsonify, request, redirect, url_for
 from flask_cors import CORS
 
@@ -12,6 +25,7 @@ from modules.bulk_editor import bulk_bp
 from modules.storyboard import storyboard_bp
 from modules.image_cleaner import image_cleaner_bp
 from modules.voice_cleaner import voice_cleaner_bp
+from modules.video_compressor import video_compressor_bp
 
 def create_app():
     app = Flask(__name__)
@@ -28,6 +42,7 @@ def create_app():
     app.register_blueprint(storyboard_bp)
     app.register_blueprint(image_cleaner_bp)
     app.register_blueprint(voice_cleaner_bp)
+    app.register_blueprint(video_compressor_bp)
     
     # Main Dashboard Route
     @app.route('/')

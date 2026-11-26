@@ -190,6 +190,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.VoiceCleaner) {
         window.voiceCleaner = new VoiceCleaner();
     }
+    if (window.VideoCompressor) {
+        window.videoCompressor = new VideoCompressor();
+    }
     window.storyboard = new StoryboardCreator();
 
     // Render icons

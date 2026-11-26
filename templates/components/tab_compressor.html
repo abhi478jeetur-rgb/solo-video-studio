@@ -1,0 +1,529 @@
+<!-- Tab: Video Compressor Studio (Ezgif-Style Local Engine) -->
+<div id="tab-compressor" class="tab-pane hidden">
+    <!-- Header -->
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <h2 class="text-2xl font-bold text-[#111111] font-headline">Video Compressor Studio</h2>
+                <span class="text-[10px] uppercase font-bold tracking-wider bg-orange-100 text-[#E95722] px-2.5 py-0.5 rounded-full border border-orange-200">Ezgif-Style Engine</span>
+            </div>
+            <p class="text-sm text-[#777777]">Compress videos locally to target file sizes (Discord, WhatsApp, Email), custom resolutions, or bitrates with zero cloud upload and instant processing.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>H.264 / H.265 / WebM</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Mode Selector Tabs: Single File vs Batch Folder -->
+    <div class="flex flex-wrap gap-2 mb-6">
+        <button type="button" id="compressor-mode-single-btn" onclick="window.videoCompressor.setMode('single')" class="px-4 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-2 bg-[#E95722] text-white border-[#E95722] shadow-sm">
+            <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+            <span>Single Video (Interactive Studio)</span>
+        </button>
+        <button type="button" id="compressor-mode-batch-btn" onclick="window.videoCompressor.setMode('batch')" class="px-4 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-2 bg-white text-[#111111] border-[#E5DCD0] hover:border-[#E95722]">
+            <i data-lucide="folder-archive" class="w-3.5 h-3.5"></i>
+            <span>Batch Folder Compressor</span>
+        </button>
+    </div>
+
+    <!-- Mode 1: Single Video Interactive Compressor -->
+    <div id="compressor-single-container" class="space-y-6">
+
+        <!-- Upload / Dropzone Card -->
+        <div id="compressor-dropzone" class="border-2 border-dashed border-[#E5DCD0] hover:border-[#E95722] bg-[#FAF4ED]/50 hover:bg-[#FAF4ED] transition-all duration-200 rounded-3xl p-6 sm:p-8 text-center cursor-pointer relative group">
+            <input type="file" id="compressor-file-input" accept="video/*,.mp4,.mkv,.mov,.avi,.webm,.flv,.wmv,.m4v" class="hidden">
+            
+            <div class="flex flex-col items-center justify-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-white shadow-sm border border-[#E5DCD0] flex items-center justify-center text-[#E95722] group-hover:scale-105 transition-transform duration-200">
+                    <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-[#111111] mb-1">
+                        Click to upload or drag & drop video to compress
+                    </h3>
+                    <p class="text-xs text-[#777777]">
+                        Supports MP4, MOV, MKV, AVI, WEBM, FLV, WMV (Up to any file size)
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] text-[#777777]">
+                    <span class="bg-white px-2.5 py-1 rounded-lg border border-[#E5DCD0] font-mono font-medium">100% Offline & Private</span>
+                    <span class="bg-white px-2.5 py-1 rounded-lg border border-[#E5DCD0] font-mono font-medium">Full HD / 4K</span>
+                    <span class="bg-white px-2.5 py-1 rounded-lg border border-[#E5DCD0] font-mono font-medium">Instant Local Speed</span>
+                </div>
+            </div>
+
+            <!-- Upload progress bar -->
+            <div id="compressor-upload-progress-container" class="hidden mt-4 max-w-xs mx-auto">
+                <div class="flex justify-between text-xs font-semibold text-[#777777] mb-1">
+                    <span>Loading Video...</span>
+                    <span id="compressor-upload-progress-pct">0%</span>
+                </div>
+                <div class="w-full h-2 bg-[#E5DCD0] rounded-full overflow-hidden">
+                    <div id="compressor-upload-progress-bar" class="h-full bg-[#E95722] transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Or Local File Selection Alternative -->
+        <div class="flex items-center gap-3">
+            <div class="flex-1 h-px bg-[#E5DCD0]"></div>
+            <span class="text-xs font-semibold text-[#777777] uppercase tracking-wider">or pick local file path</span>
+            <div class="flex-1 h-px bg-[#E5DCD0]"></div>
+        </div>
+
+        <div class="space-y-1.5">
+            <div class="flex gap-2">
+                <div class="relative flex-1">
+                    <input type="text" id="compressor_single_path" placeholder="e.g. D:\Videos\large_clip.mp4 or click Browse" class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-[#E5DCD0] rounded-2xl text-sm focus:outline-none focus:border-[#E95722] text-[#111111]">
+                </div>
+                <button type="button" onclick="window.fsExplorer.open('compressor_single_path', 'file', 'Select Video File to Compress')" class="btn-solo-secondary px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shadow-sm">
+                    <i data-lucide="folder-open" class="w-4 h-4 text-[#E95722]"></i>
+                    <span>Browse File</span>
+                </button>
+                <button type="button" id="compressor-load-path-btn" onclick="window.videoCompressor.loadFromPath()" class="btn-solo-primary px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Load</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Loaded Video Info Card (Ezgif Header Style) -->
+        <div id="compressor-loaded-card" class="hidden bg-[#FFFDF9] border border-[#F28A5B]/40 rounded-3xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5DCD0]/60 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-[#E95722]/10 text-[#E95722] flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="film" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 id="compressor-loaded-filename" class="text-sm font-bold text-[#111111] truncate max-w-xs sm:max-w-md">video.mp4</h4>
+                            <span id="compressor-loaded-codec-badge" class="text-[10px] uppercase font-bold bg-[#FAF4ED] text-[#E95722] px-2 py-0.5 rounded-full border border-[#E5DCD0]">H.264</span>
+                        </div>
+                        <p id="compressor-loaded-path" class="text-xs text-[#777777] font-mono truncate max-w-sm sm:max-w-lg mt-0.5">D:\Videos\video.mp4</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="compressor-preview-orig-btn" onclick="window.videoCompressor.previewOriginal()" class="btn-solo-secondary px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="play" class="w-3.5 h-3.5 text-[#E95722]"></i>
+                        <span>Preview Video</span>
+                    </button>
+                    <button type="button" onclick="window.videoCompressor.resetSingle()" class="text-[#777777] hover:text-rose-500 p-1.5 rounded-lg transition" title="Clear selection">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Original Specs Pills -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                <div class="bg-white p-2.5 rounded-2xl border border-[#E5DCD0]/70">
+                    <span class="block text-[10px] font-bold uppercase text-[#777777]">Original Size</span>
+                    <span id="compressor-stat-size" class="text-sm font-bold text-[#111111]">--</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl border border-[#E5DCD0]/70">
+                    <span class="block text-[10px] font-bold uppercase text-[#777777]">Dimensions</span>
+                    <span id="compressor-stat-res" class="text-sm font-bold text-[#111111]">--</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl border border-[#E5DCD0]/70">
+                    <span class="block text-[10px] font-bold uppercase text-[#777777]">Duration</span>
+                    <span id="compressor-stat-dur" class="text-sm font-bold text-[#111111]">--:--</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl border border-[#E5DCD0]/70">
+                    <span class="block text-[10px] font-bold uppercase text-[#777777]">Bitrate</span>
+                    <span id="compressor-stat-bitrate" class="text-sm font-bold text-[#111111]">--</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl border border-[#E5DCD0]/70 col-span-2 sm:col-span-1">
+                    <span class="block text-[10px] font-bold uppercase text-[#777777]">Frame Rate</span>
+                    <span id="compressor-stat-fps" class="text-sm font-bold text-[#111111]">-- fps</span>
+                </div>
+            </div>
+
+            <!-- Quick Compression Target Presets (Ezgif-style shortcuts) -->
+            <div class="pt-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-[#777777] mb-2">⚡ 1-Click Compression Presets</label>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="window.videoCompressor.applyPreset('discord')" class="compressor-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5DCD0] bg-white hover:border-[#E95722] hover:bg-[#FAF4ED] text-[#111111] transition flex items-center gap-1.5">
+                        <span>💬 Discord (&lt; 10 MB)</span>
+                    </button>
+                    <button type="button" onclick="window.videoCompressor.applyPreset('whatsapp')" class="compressor-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5DCD0] bg-white hover:border-[#E95722] hover:bg-[#FAF4ED] text-[#111111] transition flex items-center gap-1.5">
+                        <span>📱 WhatsApp (&lt; 16 MB)</span>
+                    </button>
+                    <button type="button" onclick="window.videoCompressor.applyPreset('email')" class="compressor-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5DCD0] bg-white hover:border-[#E95722] hover:bg-[#FAF4ED] text-[#111111] transition flex items-center gap-1.5">
+                        <span>📧 Email (&lt; 25 MB)</span>
+                    </button>
+                    <button type="button" onclick="window.videoCompressor.applyPreset('balanced')" class="compressor-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E95722] bg-[#FAF4ED] text-[#E95722] transition flex items-center gap-1.5">
+                        <span>⚖️ Balanced (~50% Off)</span>
+                    </button>
+                    <button type="button" onclick="window.videoCompressor.applyPreset('extreme')" class="compressor-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5DCD0] bg-white hover:border-[#E95722] hover:bg-[#FAF4ED] text-[#111111] transition flex items-center gap-1.5">
+                        <span>🗜️ Max Squeeze (~75% Off)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Compression Options Panel -->
+            <div class="bg-white rounded-2xl border border-[#E5DCD0] p-4 sm:p-5 space-y-4">
+                
+                <!-- Compression Mode Selector -->
+                <div>
+                    <label class="block text-xs font-bold text-[#111111] mb-2">Compression Method</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#E5DCD0] cursor-pointer hover:border-[#E95722] transition bg-[#FAF4ED]/30 has-[:checked]:border-[#E95722] has-[:checked]:bg-[#FAF4ED]">
+                            <input type="radio" name="comp_mode" value="crf" checked onchange="window.videoCompressor.onModeChange('crf')" class="text-[#E95722] focus:ring-[#E95722]">
+                            <div>
+                                <span class="text-xs font-bold block text-[#111111]">Quality Preset (CRF)</span>
+                                <span class="text-[10px] text-[#777777]">Balanced visual quality & speed</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#E5DCD0] cursor-pointer hover:border-[#E95722] transition bg-[#FAF4ED]/30 has-[:checked]:border-[#E95722] has-[:checked]:bg-[#FAF4ED]">
+                            <input type="radio" name="comp_mode" value="size" onchange="window.videoCompressor.onModeChange('size')" class="text-[#E95722] focus:ring-[#E95722]">
+                            <div>
+                                <span class="text-xs font-bold block text-[#111111]">Target File Size (MB)</span>
+                                <span class="text-[10px] text-[#777777]">Strict target file limit</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#E5DCD0] cursor-pointer hover:border-[#E95722] transition bg-[#FAF4ED]/30 has-[:checked]:border-[#E95722] has-[:checked]:bg-[#FAF4ED]">
+                            <input type="radio" name="comp_mode" value="bitrate" onchange="window.videoCompressor.onModeChange('bitrate')" class="text-[#E95722] focus:ring-[#E95722]">
+                            <div>
+                                <span class="text-xs font-bold block text-[#111111]">Target Bitrate (kbps)</span>
+                                <span class="text-[10px] text-[#777777]">Ezgif manual bitrate mode</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dynamic Mode Inputs -->
+                <!-- Option A: CRF Controls -->
+                <div id="comp-mode-crf-panel" class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span class="text-[#111111]">Quality Factor (CRF: <span id="comp-crf-val" class="font-bold text-[#E95722]">28</span>)</span>
+                        <span id="comp-crf-desc" class="text-[11px] text-[#777777]">Balanced Compression (Recommended)</span>
+                    </div>
+                    <input type="range" id="comp_crf_slider" min="18" max="42" value="28" oninput="window.videoCompressor.onCrfSliderChange(this.value)" class="w-full accent-[#E95722] cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-[#777777] px-1 font-mono">
+                        <span>CRF 18 (Large/Lossless)</span>
+                        <span>CRF 28 (Balanced)</span>
+                        <span>CRF 34 (Tight)</span>
+                        <span>CRF 42 (Ultra Small)</span>
+                    </div>
+                </div>
+
+                <!-- Option B: Target Size Controls -->
+                <div id="comp-mode-size-panel" class="hidden space-y-2">
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-[#111111] mb-1">Target Output Size (Megabytes)</label>
+                            <div class="relative">
+                                <input type="number" id="comp_target_size" min="0.5" max="2000" step="0.5" value="10" oninput="window.videoCompressor.updateEstimate()" class="w-full pl-3.5 pr-12 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111] font-mono">
+                                <span class="absolute right-3.5 top-2.5 text-xs font-bold text-[#777777]">MB</span>
+                            </div>
+                        </div>
+                        <div class="pt-5">
+                            <label class="flex items-center gap-2 text-xs text-[#111111] cursor-pointer font-medium">
+                                <input type="checkbox" id="comp_two_pass" class="rounded text-[#E95722] focus:ring-[#E95722]">
+                                <span>2-Pass Precision Encoding (Exact Size)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Option C: Manual Bitrate Controls -->
+                <div id="comp-mode-bitrate-panel" class="hidden space-y-2">
+                    <label class="block text-xs font-bold text-[#111111] mb-1">Video Bitrate (kbps)</label>
+                    <div class="flex items-center gap-3">
+                        <input type="number" id="comp_bitrate_input" min="100" max="15000" step="100" value="1000" oninput="window.videoCompressor.updateEstimate()" class="w-36 pl-3.5 pr-3 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111] font-mono">
+                        <span class="text-xs text-[#777777]">e.g. 800 kbps for small web video, 2500 kbps for 1080p stream</span>
+                    </div>
+                </div>
+
+                <!-- Advanced Settings Grid -->
+                <div class="pt-3 border-t border-[#E5DCD0]/60 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    
+                    <!-- Resolution Scaling (Dimensions) -->
+                    <div>
+                        <label class="block text-xs font-bold text-[#111111] mb-1">Resize Resolution</label>
+                        <select id="comp_resolution" onchange="window.videoCompressor.updateEstimate()" class="w-full px-3 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111]">
+                            <option value="original">Original Dimensions</option>
+                            <option value="1080p">1080p (Full HD)</option>
+                            <option value="720p">720p (HD - 1280x720)</option>
+                            <option value="480p">480p (SD - 854x480)</option>
+                            <option value="360p">360p (Mobile - 640x360)</option>
+                            <option value="240p">240p (Compact - 426x240)</option>
+                            <option value="75%">75% of Original</option>
+                            <option value="50%">50% of Original</option>
+                            <option value="33%">33% of Original</option>
+                        </select>
+                    </div>
+
+                    <!-- Codec -->
+                    <div>
+                        <label class="block text-xs font-bold text-[#111111] mb-1">Video Codec & Format</label>
+                        <select id="comp_codec" onchange="window.videoCompressor.updateEstimate()" class="w-full px-3 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111]">
+                            <option value="h264">MP4 — H.264 (Universal)</option>
+                            <option value="h265">MP4 — H.265 / HEVC (~40% Smaller)</option>
+                            <option value="vp9">WebM — VP9 (Web Ready)</option>
+                        </select>
+                    </div>
+
+                    <!-- Audio Handling -->
+                    <div>
+                        <label class="block text-xs font-bold text-[#111111] mb-1">Audio Track</label>
+                        <select id="comp_audio" onchange="window.videoCompressor.updateEstimate()" class="w-full px-3 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111]">
+                            <option value="128k">Clean AAC (128 kbps)</option>
+                            <option value="64k">Voice Speech (64 kbps)</option>
+                            <option value="keep">Keep Original Stream</option>
+                            <option value="mute">Mute / Strip Audio (Max Save)</option>
+                        </select>
+                    </div>
+
+                    <!-- Frame Rate -->
+                    <div>
+                        <label class="block text-xs font-bold text-[#111111] mb-1">Frame Rate (FPS)</label>
+                        <select id="comp_fps" onchange="window.videoCompressor.updateEstimate()" class="w-full px-3 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111]">
+                            <option value="original">Original FPS</option>
+                            <option value="30">30 FPS</option>
+                            <option value="24">24 FPS (Cinematic)</option>
+                            <option value="15">15 FPS (Ultra Compact)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Output Folder Selection -->
+                <div class="pt-2 border-t border-[#E5DCD0]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex-1 flex items-center gap-2">
+                        <label class="text-xs font-bold text-[#777777] uppercase whitespace-nowrap">Save In:</label>
+                        <input type="text" id="comp_output_folder" value="{{ default_output }}" class="w-full px-3 py-1.5 bg-[#FAF4ED] border border-[#E5DCD0] rounded-xl text-xs text-[#111111] font-mono">
+                    </div>
+                    <button type="button" onclick="window.fsExplorer.open('comp_output_folder', 'folder', 'Select Output Folder')" class="btn-solo-secondary px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 self-start sm:self-auto shadow-sm">
+                        <i data-lucide="folder" class="w-3.5 h-3.5 text-[#E95722]"></i>
+                        <span>Change Folder</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Estimated Savings Indicator -->
+            <div id="compressor-estimate-box" class="bg-[#FAF4ED] border border-[#E5DCD0] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs font-semibold text-[#111111]">Estimated Output Size:</span>
+                    <span id="compressor-estimate-size" class="text-xs font-bold text-[#E95722] bg-white px-2 py-0.5 rounded-lg border border-[#E5DCD0]">Calculating...</span>
+                    <span id="compressor-estimate-reduction" class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">~50% Smaller</span>
+                </div>
+                <div class="text-[11px] text-[#777777]">
+                    Processing powered by local multi-core FFmpeg
+                </div>
+            </div>
+
+            <!-- Start Compression Action Button -->
+            <div class="pt-2">
+                <button type="button" id="compressor-start-btn" onclick="window.videoCompressor.startCompression()" class="w-full btn-solo-primary py-3.5 px-6 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 shadow-md">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span>Compress Video Now</span>
+                </button>
+            </div>
+
+            <!-- Active Compression Progress Spinner Card -->
+            <div id="compressor-active-progress" class="hidden bg-white border border-[#E95722]/40 rounded-2xl p-5 text-center space-y-3 shadow-md animate-pulse">
+                <div class="flex items-center justify-center gap-2 text-[#E95722]">
+                    <svg class="animate-spin h-6 w-6 text-[#E95722]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <span class="text-sm font-bold text-[#111111]">Compressing Video Locally...</span>
+                </div>
+                <p class="text-xs text-[#777777]">Applying compression algorithm and video filters. Please wait a moment.</p>
+            </div>
+
+            <!-- Result Showcase Card (Ezgif Style Before/After) -->
+            <div id="compressor-result-card" class="hidden bg-white border-2 border-emerald-500/40 rounded-3xl p-5 sm:p-6 space-y-5 shadow-lg">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5DCD0] pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm sm:text-base font-bold text-[#111111]">Video Successfully Compressed!</h4>
+                            <p id="compressor-result-msg" class="text-xs text-[#777777]">Saved 20.4 MB with pristine visual fidelity</p>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="compressor-result-saved-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-white shadow-sm">
+                            <i data-lucide="trending-down" class="w-3.5 h-3.5"></i>
+                            <span id="compressor-result-percent">68% Smaller</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Before vs After Specs Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-[#FAF4ED] p-3 rounded-2xl border border-[#E5DCD0]">
+                        <span class="block text-[10px] font-bold uppercase text-[#777777]">Original Size</span>
+                        <span id="compressor-res-orig-size" class="text-sm font-bold text-[#111111]">--</span>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                        <span class="block text-[10px] font-bold uppercase text-emerald-700">Compressed Size</span>
+                        <span id="compressor-res-comp-size" class="text-sm font-bold text-emerald-800">--</span>
+                    </div>
+                    <div class="bg-[#FAF4ED] p-3 rounded-2xl border border-[#E5DCD0]">
+                        <span class="block text-[10px] font-bold uppercase text-[#777777]">Storage Saved</span>
+                        <span id="compressor-res-saved" class="text-sm font-bold text-emerald-600">--</span>
+                    </div>
+                    <div class="bg-[#FAF4ED] p-3 rounded-2xl border border-[#E5DCD0]">
+                        <span class="block text-[10px] font-bold uppercase text-[#777777]">Final Resolution</span>
+                        <span id="compressor-res-resolution" class="text-sm font-bold text-[#111111]">--</span>
+                    </div>
+                </div>
+
+                <!-- Embedded Video Player Preview -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-[#111111]">
+                        <span>Compressed Video Preview</span>
+                        <span id="compressor-res-filename" class="text-[11px] text-[#777777] font-mono">output.mp4</span>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden bg-black/95 aspect-video max-h-80 mx-auto flex items-center justify-center border border-[#E5DCD0]">
+                        <video id="compressor-res-player" controls class="w-full h-full max-h-80 object-contain"></video>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5DCD0]">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a id="compressor-download-btn" href="#" download class="btn-solo-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Download Compressed Video</span>
+                        </a>
+                        <button type="button" id="compressor-reveal-btn" onclick="window.videoCompressor.revealOutput()" class="btn-solo-secondary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="folder" class="w-4 h-4 text-[#E95722]"></i>
+                            <span>Open in Folder</span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="window.videoCompressor.resetSingle()" class="text-xs font-semibold text-[#777777] hover:text-[#111111] transition flex items-center gap-1">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Compress Another Video</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Mode 2: Batch Folder Video Compressor -->
+    <div id="compressor-batch-container" class="hidden space-y-6">
+        <div class="bg-[#FAF4ED] border border-[#E5DCD0] rounded-3xl p-6 sm:p-8 space-y-5">
+            <div>
+                <h3 class="text-base font-bold text-[#111111]">Batch Compress Video Folder</h3>
+                <p class="text-xs text-[#777777] mt-0.5">Compress all videos in a directory simultaneously with consistent quality and resolution presets.</p>
+            </div>
+
+            <!-- Folder Selectors -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-[#111111]">Source Video Folder</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="comp_batch_input" value="{{ default_input }}" class="w-full px-3.5 py-2.5 bg-white border border-[#E5DCD0] rounded-2xl text-xs font-mono text-[#111111]">
+                        <button type="button" onclick="window.fsExplorer.open('comp_batch_input', 'folder', 'Select Source Folder')" class="btn-solo-secondary px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1 shadow-sm">
+                            <i data-lucide="folder-open" class="w-4 h-4 text-[#E95722]"></i>
+                            <span>Browse</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-[#111111]">Output Destination Folder</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="comp_batch_output" value="{{ default_output }}" class="w-full px-3.5 py-2.5 bg-white border border-[#E5DCD0] rounded-2xl text-xs font-mono text-[#111111]">
+                        <button type="button" onclick="window.fsExplorer.open('comp_batch_output', 'folder', 'Select Output Folder')" class="btn-solo-secondary px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1 shadow-sm">
+                            <i data-lucide="folder-open" class="w-4 h-4 text-[#E95722]"></i>
+                            <span>Browse</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Presets Grid -->
+            <div class="bg-white rounded-2xl border border-[#E5DCD0] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-[#111111] mb-1">Compression Preset</label>
+                    <select id="comp_batch_crf" class="w-full px-3 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111]">
+                        <option value="28">Balanced (CRF 28 - Recommended)</option>
+                        <option value="23">High Quality (CRF 23 - Light)</option>
+                        <option value="34">High Compression (CRF 34 - Small)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#111111] mb-1">Target Resolution</label>
+                    <select id="comp_batch_resolution" class="w-full px-3 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111]">
+                        <option value="original">Keep Original</option>
+                        <option value="1080p">1080p (Full HD)</option>
+                        <option value="720p">720p (HD 1280x720)</option>
+                        <option value="480p">480p (SD 854x480)</option>
+                        <option value="360p">360p (Mobile)</option>
+                        <option value="50%">50% Scaling</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#111111] mb-1">Audio Optimization</label>
+                    <select id="comp_batch_audio" class="w-full px-3 py-2 bg-white border border-[#E5DCD0] rounded-xl text-xs focus:outline-none focus:border-[#E95722] text-[#111111]">
+                        <option value="128k">AAC 128 kbps</option>
+                        <option value="64k">AAC 64 kbps (Speech)</option>
+                        <option value="keep">Keep Original Stream</option>
+                        <option value="mute">Mute Audio</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Start Batch Button -->
+            <button type="button" id="comp-batch-start-btn" onclick="window.videoCompressor.startBatchCompression()" class="w-full btn-solo-primary py-3.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-md">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Start Batch Folder Compression</span>
+            </button>
+
+            <!-- Batch Progress Indicator -->
+            <div id="comp-batch-progress" class="hidden bg-white border border-[#E95722]/40 rounded-2xl p-4 text-center space-y-2 animate-pulse">
+                <div class="flex items-center justify-center gap-2 text-[#E95722]">
+                    <svg class="animate-spin h-5 w-5 text-[#E95722]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <span class="text-xs font-bold text-[#111111]">Processing videos in folder sequentially...</span>
+                </div>
+            </div>
+
+            <!-- Batch Results Summary -->
+            <div id="comp-batch-results" class="hidden space-y-4">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-emerald-900">Batch Compression Complete!</h4>
+                        <p id="comp-batch-summary-text" class="text-xs text-emerald-700">Processed 5 videos</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="comp-batch-total-saved" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm">Saved 120 MB</span>
+                    </div>
+                </div>
+
+                <!-- Table of compressed files -->
+                <div class="bg-white rounded-2xl border border-[#E5DCD0] overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto max-h-64">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#FAF4ED] text-[#777777] uppercase font-bold border-b border-[#E5DCD0]">
+                                <tr>
+                                    <th class="py-2.5 px-4">Filename</th>
+                                    <th class="py-2.5 px-3">Original</th>
+                                    <th class="py-2.5 px-3">Compressed</th>
+                                    <th class="py-2.5 px-3">Saved</th>
+                                    <th class="py-2.5 px-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comp-batch-table-body" class="divide-y divide-[#E5DCD0]/60">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

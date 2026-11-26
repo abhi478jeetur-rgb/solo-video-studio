@@ -167,3 +167,23 @@ def native_browse():
         return jsonify({"success": False, "message": "Dialog timed out after 45 seconds"}), 408
     except Exception as e:
         return jsonify({"success": False, "message": f"Could not launch native dialog: {str(e)}"}), 500
+
+@fs_bp.route('/reveal', methods=['POST'])
+def reveal_in_explorer():
+    """Opens Windows Explorer with the specified file or folder selected."""
+    data = request.json or {}
+    path = data.get('path', '').strip()
+    if not path or not os.path.exists(path):
+        return jsonify({"success": False, "message": "Path does not exist on disk."}), 404
+        
+    try:
+        norm_path = os.path.normpath(path)
+        if sys.platform == 'win32':
+            if os.path.isfile(norm_path):
+                subprocess.Popen(['explorer', '/select,', norm_path])
+            else:
+                os.startfile(norm_path)
+            return jsonify({"success": True, "message": "Opened in File Explorer"})
+        return jsonify({"success": False, "message": "Supported on Windows desktop only"})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
